@@ -9,24 +9,32 @@ import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import androidx.core.content.FileProvider;
-import androidx.webkit.WebViewAssetLoader;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-/** Gold Vault: the web app in app/src/main/assets/www, shown full screen and fully offline. */
+/**
+ * Gold Vault: shows the web app from GitHub Pages full screen. The page's service worker keeps
+ * it working offline after the first launch, and app updates arrive through the website.
+ */
 public class MainActivity extends Activity {
-    private static final String HOST = "appassets.androidplatform.net";
-    private static final String START = "https://" + HOST + "/assets/www/index.html";
+    private static final String HOST = "edsleonisa-stack.github.io";
+    private static final String START = "https://" + HOST + "/gold-vault/";
+    private static final String OFFLINE_PAGE =
+            "<html><body style='background:#15120c;color:#f4ecd8;font-family:sans-serif;text-align:center;padding:30vh 24px 0'>"
+            + "<div style='font-size:40px'>&#x1FA99;</div><h2>Connect to the internet once</h2>"
+            + "<p style='color:#a89c80'>Gold Vault needs internet the first time it opens. After that it works offline.</p>"
+            + "<button onclick=\"location.href='" + START + "'\" style='margin-top:16px;padding:12px 22px;border:0;border-radius:12px;background:#e6b84c;font-size:16px;font-weight:bold'>Try again</button>"
+            + "</body></html>";
     private static final int PICK = 1;
 
     private WebView web;
@@ -36,10 +44,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-
-        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
-                .build();
 
         web = new WebView(this);
         web.setBackgroundColor(0xFF15120C);
@@ -56,8 +60,10 @@ public class MainActivity extends Activity {
 
         web.setWebViewClient(new WebViewClient() {
             @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-                return loader.shouldInterceptRequest(req.getUrl());
+            public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
+                if (req.isForMainFrame()) {
+                    view.loadDataWithBaseURL(START, OFFLINE_PAGE, "text/html", "utf-8", null);
+                }
             }
 
             @Override

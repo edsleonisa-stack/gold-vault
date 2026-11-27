@@ -1,8 +1,11 @@
 name: Build Android app
 
+# The app shell loads Gold Vault from GitHub Pages and keeps it offline, so web changes
+# reach the phone without a new APK. Only changes to the Android shell rebuild it.
 on:
   push:
     branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,23 +26,27 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Put the web app inside the Android app
-        run: |
-          mkdir -p android/app/src/main/assets/www
-          cp index.html manifest.webmanifest icon.svg icon-192.png icon-512.png android/app/src/main/assets/www/
-
       - name: Signing key
         env:
           KS_B64: ${{ secrets.KS_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
         run: |
-          if [ -z "$KS_B64" ]; then echo "::error::Add the KS_B64 and KS_PASS secrets first (Settings > Secrets and variables > Actions)"; exit 1; fi
-          echo "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/goldvault.p12"
+          # With KS_B64/KS_PASS secrets set, every build uses the same key (updates install in place).
+          # Without them, a one-time key is made for this build and thrown away.
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/goldvault.p12"
+            echo "KS_PASS=$KS_PASS" >> "$GITHUB_ENV"
+          else
+            P=$(openssl rand -hex 20); echo "::add-mask::$P"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/goldvault.p12" -storetype PKCS12 -alias goldvault \
+              -keyalg RSA -keysize 2048 -validity 18250 -storepass "$P" -keypass "$P" -dname "CN=Gold Vault, O=Gold Vault"
+            echo "KS_PASS=$P" >> "$GITHUB_ENV"
+          fi
 
       - name: Build APK
         working-directory: android
         env:
           KS_FILE: ${{ runner.temp }}/goldvault.p12
-          KS_PASS: ${{ secrets.KS_PASS }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: gradle assembleRelease --no-daemon
 
@@ -50,5 +57,5 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk GoldVault.apk
           gh release create "app-${{ github.run_number }}" GoldVault.apk \
             --title "Gold Vault app (build ${{ github.run_number }})" \
-            --notes "Open this page on your Android phone and tap GoldVault.apk to install or update." \
+            --notes "Open this page on your Android phone and tap GoldVault.apk to install." \
             --latest

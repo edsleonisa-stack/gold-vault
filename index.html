@@ -494,7 +494,7 @@ window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 window.addEventListener('online', () => refreshPrice());
 render();
 if (!price || Date.now() - price.at > 15 * 60000) refreshPrice();
-if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.GoldVaultNative) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 if (navigator.storage?.persist) navigator.storage.persist();
 </script>
 </body>
