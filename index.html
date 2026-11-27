@@ -28,6 +28,11 @@ h2{font-size:16px;margin:22px 0 10px;color:var(--muted);font-weight:600;text-tra
 .big{font-size:30px;font-weight:700;letter-spacing:-.01em}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 13px;border-radius:99px;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--gold);color:#1d1606;border-color:var(--gold);font-weight:600}
+.chip.on .muted{color:#4a3a12}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .grid3 .stat b{font-size:15px}
 .stat{background:rgba(0,0,0,.2);border-radius:12px;padding:10px 12px}
@@ -244,10 +249,29 @@ function homeView() {
   </div>
   ${chartHtml()}
   <h2>My gold</h2>
-  ${items.length ? `<div class="list">${items.map(itemRow).join('')}</div>` :
+  ${items.length ? catSection() :
     `<div class="card empty"><div style="font-size:40px">🪙</div><p>No gold yet.</p><a class="btn primary" href="#/add">Add your first piece</a></div>`}
   `;
   $('#ref').onclick = () => refreshPrice(true);
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => { catFilter = c.dataset.c; LS.set('cat', catFilter); homeView(); });
+}
+
+let catFilter = LS.get('cat', 'All');
+function catSection() {
+  const present = TYPES.filter(t => items.some(i => i.type === t));
+  if (catFilter !== 'All' && !present.includes(catFilter)) catFilter = 'All';
+  const count = t => items.filter(i => i.type === t).length;
+  const chips = ['All', ...present].map(t =>
+    `<button class="chip${t === catFilter ? ' on' : ''}" data-c="${t}">${t === 'All' ? 'All' : (ICON[t] || '') + ' ' + t} <span class="muted">${t === 'All' ? items.length : count(t)}</span></button>`).join('');
+  const shown = catFilter === 'All' ? items : items.filter(i => i.type === catFilter);
+  let sum = '';
+  if (catFilter !== 'All') {
+    const s = shown.reduce((a, it) => { a.g += +it.grams || 0; a.c += +it.price || 0; a.v += valueOf(it) ?? 0; return a; }, {g: 0, c: 0, v: 0});
+    const gain = s.v - s.c;
+    sum = `<div class="card small" style="margin-bottom:10px"><div class="row"><span class="muted">${shown.length} ${esc(catFilter)} · ${num(s.g)} g</span><b>${money(pureGram() == null ? null : s.v)}</b></div>
+      ${s.c && pureGram() != null ? `<div class="row"><span class="muted">Spent ${money(s.c)}</span><span class="${cls(gain)}">${signMoney(gain)} (${pct(gain / s.c)})</span></div>` : ''}</div>`;
+  }
+  return `<div class="chips">${chips}</div>${sum}<div class="list">${shown.map(itemRow).join('')}</div>`;
 }
 
 function itemRow(it) {
