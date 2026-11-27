@@ -28,6 +28,8 @@ h2{font-size:16px;margin:22px 0 10px;color:var(--muted);font-weight:600;text-tra
 .big{font-size:30px;font-weight:700;letter-spacing:-.01em}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.grid3 .stat b{font-size:15px}
 .stat{background:rgba(0,0,0,.2);border-radius:12px;padding:10px 12px}
 .stat b{display:block;font-size:17px;margin-top:2px}
 .up{color:var(--up)} .down{color:var(--down)}
@@ -203,7 +205,12 @@ function priceLine() {
   const k = settings.showK;
   if (settings.manual) return `<span class="pill">Manual</span> ${k} = ${money(settings.manual)}/g`;
   if (g == null) return 'No gold price yet — connect to the internet once.';
-  return `<b style="color:var(--gold2)">${k} ≈ ${money(g * PURITY[k])}/g</b><br>updated ${ago(price.at)}${navigator.onLine ? '' : ' (offline)'}`;
+  return `Gold price per gram · updated ${ago(price.at)}${navigator.onLine ? '' : ' (offline)'}`;
+}
+function karatStrip() {
+  const g = pureGram(); if (g == null) return '';
+  return `<div class="grid3">${['18K', '21K', '24K'].map(k =>
+    `<div class="stat"><span class="muted small">${k} / g</span><b style="color:var(--gold2)">${money(g * PURITY[k])}</b></div>`).join('')}</div>`;
 }
 
 function homeView() {
@@ -229,6 +236,7 @@ function homeView() {
       <div class="stat"><span class="muted small">Pure gold</span><b>${num(tot.pure)} g</b></div>
       <div class="stat"><span class="muted small">Pieces</span><b>${items.length}</b></div>
     </div>
+    ${karatStrip()}
     <div class="row" style="margin-top:12px">
       <span class="muted small">${priceLine()}</span>
       <button id="ref" style="padding:7px 12px" aria-label="Refresh price">↻</button>
