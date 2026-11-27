@@ -440,6 +440,7 @@ function settingsView() {
     const data = {app: 'gold-vault', version: 1, exportedAt: new Date().toISOString(), settings, history, items: await DB.all()};
     const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
     const name = 'gold-vault-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    if (window.GoldVaultNative) { GoldVaultNative.shareFile(name, JSON.stringify(data)); return; }
     const file = new File([blob], name, {type: 'application/json'});
     if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title: name}); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
@@ -464,7 +465,7 @@ window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 window.addEventListener('online', () => refreshPrice());
 render();
 if (!price || Date.now() - price.at > 15 * 60000) refreshPrice();
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.GoldVaultNative) navigator.serviceWorker.register('sw.js');
 if (navigator.storage?.persist) navigator.storage.persist();
 </script>
 </body>
