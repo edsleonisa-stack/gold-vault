@@ -457,6 +457,11 @@ function settingsView() {
   <div class="card small muted">
     Live price: gold-api.com (world spot price, USD per troy ounce) converted with open.er-api.com exchange rates. Checked each time you open the app with internet; the last price is kept for offline use.
     ${price ? `<br><br>Last: $${num(price.usdOz)}/oz · ${new Date(price.at).toLocaleString()}` : ''}
+  </div>
+  <h2>Privacy</h2>
+  <div class="card small muted">
+    Your gold list, photos and prices are stored only on this phone and are never uploaded.
+    The app counts how many times it is opened (anonymously, no names or gold data, via GoatCounter) so its maker knows how many people use it.
   </div>`;
   $('#save').onclick = () => {
     const man = parseFloat($('#man').value);
@@ -497,5 +502,8 @@ if (!price || Date.now() - price.at > 15 * 60000) refreshPrice();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 if (navigator.storage?.persist) navigator.storage.persist();
 </script>
+<!-- Anonymous open counter (GoatCounter: no cookies, no personal data). One count per app open. -->
+<script>window.goatcounter = {path: window.GoldVaultNative ? '/android-app' : '/website'};</script>
+<script data-goatcounter="https://edsventure.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
