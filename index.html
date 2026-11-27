@@ -115,7 +115,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem('gv.' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('gv.' + k, JSON.stringify(v)); } catch {} },
 };
-let settings = Object.assign({currency: 'PHP', buyback: 100, manual: null}, LS.get('settings', {}));
+let settings = Object.assign({currency: 'PHP', buyback: 100, manual: null, showK: '18K'}, LS.get('settings', {}));
 let price = LS.get('price', null);           // {usdOz, rates:{PHP:..}, at}
 let history = LS.get('history', []);         // [{d, usdOz, rates}]
 
@@ -134,7 +134,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* price per gram of PURE gold in the chosen currency */
 function pureGram() {
-  if (settings.manual) return settings.manual / PURITY['24K'];
+  if (settings.manual) return settings.manual / PURITY[settings.showK];
   if (!price || !price.rates[settings.currency]) return null;
   return price.usdOz / OZ_G * price.rates[settings.currency];
 }
@@ -200,9 +200,10 @@ async function render() {
 
 function priceLine() {
   const g = pureGram();
-  if (settings.manual) return `<span class="pill">Manual</span> 24K = ${money(settings.manual)}/g`;
+  const k = settings.showK;
+  if (settings.manual) return `<span class="pill">Manual</span> ${k} = ${money(settings.manual)}/g`;
   if (g == null) return 'No gold price yet — connect to the internet once.';
-  return `24K ≈ ${money(g * PURITY['24K'])}/g · updated ${ago(price.at)}${navigator.onLine ? '' : ' (offline)'}`;
+  return `<b style="color:var(--gold2)">${k} ≈ ${money(g * PURITY[k])}/g</b><br>updated ${ago(price.at)}${navigator.onLine ? '' : ' (offline)'}`;
 }
 
 function homeView() {
@@ -257,14 +258,14 @@ function itemRow(it) {
 }
 
 function chartHtml() {
-  const pts = history.filter(h => h.rates[settings.currency]).map(h => ({d: h.d, v: h.usdOz / OZ_G * h.rates[settings.currency]}));
+  const pts = history.filter(h => h.rates[settings.currency]).map(h => ({d: h.d, v: h.usdOz / OZ_G * h.rates[settings.currency] * PURITY[settings.showK]}));
   if (pts.length < 2) return '';
   const W = 600, H = 140, P = 8;
   const vs = pts.map(p => p.v), lo = Math.min(...vs), hi = Math.max(...vs), span = hi - lo || 1;
   const xy = pts.map((p, i) => [P + i * (W - 2 * P) / (pts.length - 1), H - P - (p.v - lo) / span * (H - 2 * P)]);
   const line = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
   const ch = pts.at(-1).v / pts[0].v - 1;
-  return `<h2>24K price per gram</h2><div class="card">
+  return `<h2>${settings.showK} price per gram</h2><div class="card">
     <div class="row small"><span class="muted">${fmtDate(pts[0].d)} → ${fmtDate(pts.at(-1).d)}</span><span class="${cls(ch)}">${pct(ch)}</span></div>
     <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
       <path d="${line}L${W - P} ${H}L${P} ${H}Z" fill="rgba(230,184,76,.12)"/>
@@ -372,10 +373,12 @@ function settingsView() {
   <div class="card">
     <label for="cur" style="margin-top:0">Currency</label>
     <select id="cur">${curs.map(c => `<option ${c === settings.currency ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <label for="sk">Show gold price for</label>
+    <select id="sk">${Object.keys(PURITY).map(k => `<option ${k === settings.showK ? 'selected' : ''}>${k}</option>`).join('')}</select>
     <label for="bb">Resale value (% of market price)</label>
     <input id="bb" type="number" min="1" max="120" step="1" value="${settings.buyback}">
     <div class="muted small" style="margin-top:6px">Shops usually buy jewelry back below market price. Leave 100% to compare against the pure market price, or set e.g. 85% to see what a shop might pay you.</div>
-    <label for="man">Manual 24K price per gram (optional)</label>
+    <label for="man">Manual price per gram for that karat (optional)</label>
     <input id="man" type="number" inputmode="decimal" step="0.01" placeholder="Leave empty to use live price" value="${settings.manual ?? ''}">
     <div class="muted small" style="margin-top:6px">Use this if you want to go by a price your local shop quoted.</div>
     <button class="primary full" id="save" style="margin-top:16px">Save settings</button>
@@ -397,7 +400,7 @@ function settingsView() {
   $('#save').onclick = () => {
     const man = parseFloat($('#man').value);
     const newCur = $('#cur').value;
-    settings = {currency: newCur, buyback: Math.max(1, parseFloat($('#bb').value) || 100), manual: man > 0 ? man : null};
+    settings = {currency: newCur, showK: $('#sk').value, buyback: Math.max(1, parseFloat($('#bb').value) || 100), manual: man > 0 ? man : null};
     LS.set('settings', settings);
     toast('Settings saved');
   };
