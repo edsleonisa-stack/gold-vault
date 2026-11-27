@@ -33,6 +33,9 @@ h2{font-size:16px;margin:22px 0 10px;color:var(--muted);font-weight:600;text-tra
 .chip{flex:none;padding:7px 13px;border-radius:99px;font-size:14px;white-space:nowrap}
 .chip.on{background:var(--gold);color:#1d1606;border-color:var(--gold);font-weight:600}
 .chip.on .muted{color:#4a3a12}
+.seg{display:flex;gap:4px;margin-top:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{flex:1;border:0;padding:8px;font-size:14px;background:transparent}
+.seg button.on{background:var(--gold);color:#1d1606;font-weight:600}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .grid3 .stat b{font-size:15px}
 .stat{background:rgba(0,0,0,.2);border-radius:12px;padding:10px 12px}
@@ -281,6 +284,7 @@ function itemRow(it) {
     <div class="meta">
       <div class="name">${esc(it.name || it.type)}</div>
       <div class="muted small">${esc(it.karat)} · ${num(it.grams)} g · ${fmtDate(it.date)}</div>
+      ${cost && it.grams ? `<div class="small"><span class="muted">Paid ${money(cost / it.grams)}/g</span>${v != null ? ` → <span class="muted">now ${money(v / it.grams)}/g</span>` : ''}</div>` : ''}
     </div>
     <div class="right">
       <div style="font-weight:600">${money(v)}</div>
@@ -365,6 +369,8 @@ function formView(it) {
       <div><label for="grams">Weight (grams)</label><input id="grams" type="number" inputmode="decimal" step="0.01" min="0" required value="${esc(e.grams)}"></div>
       <div><label for="price">Price paid (${settings.currency})</label><input id="price" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(e.price)}"></div>
     </div>
+    <div class="seg" id="pmode"><button type="button" data-m="total" class="on">Total for this piece</button><button type="button" data-m="gram">Per gram</button></div>
+    <div class="small" id="phint" style="margin-top:6px"></div>
     <div class="grid2" style="margin-top:0">
       <div><label for="date">Date bought</label><input id="date" type="date" value="${esc(e.date)}"></div>
       <div><label for="store">Where bought</label><input id="store" placeholder="Store / city" value="${esc(e.store)}"></div>
@@ -380,6 +386,29 @@ function formView(it) {
     document.querySelectorAll('.ph .x').forEach(b => b.onclick = () => { photos.splice(+b.dataset.i, 1); drawPhotos(); });
   };
   drawPhotos();
+  let priceMode = 'total';
+  const totalPaid = () => { const p = parseFloat($('#price').value) || 0, g = parseFloat($('#grams').value) || 0; return priceMode === 'gram' ? p * g : p; };
+  const hint = () => {
+    const g = parseFloat($('#grams').value) || 0, tot = totalPaid(), pg = pureGram();
+    if (!g || !tot) { $('#phint').innerHTML = ''; return; }
+    const paidG = tot / g;
+    let h = `<span class="muted">Total ${money(tot)} · you paid ${money(paidG)} per gram</span>`;
+    if (pg != null) {
+      const k = $('#karat').value, today = pg * (PURITY[k] ?? 1) * settings.buyback / 100, ch = today / paidG - 1;
+      h += `<br><span class="muted">Today ${k}: ${money(today)} per gram →</span> <b class="${cls(ch)}">${pct(ch)}</b>`;
+    }
+    $('#phint').innerHTML = h;
+  };
+  document.querySelectorAll('#pmode button').forEach(b => b.onclick = () => {
+    if (b.dataset.m === priceMode) return;
+    const g = parseFloat($('#grams').value) || 0, p = parseFloat($('#price').value);
+    if (p && g) $('#price').value = +(b.dataset.m === 'gram' ? p / g : p * g).toFixed(2);
+    priceMode = b.dataset.m;
+    document.querySelectorAll('#pmode button').forEach(x => x.classList.toggle('on', x === b));
+    hint();
+  });
+  ['#price', '#grams', '#karat'].forEach(s => $(s).addEventListener('input', hint));
+  hint();
   $('#file').onchange = async ev => {
     for (const f of ev.target.files) { try { photos.push(await compress(f)); } catch { toast('Could not read a photo'); } }
     ev.target.value = ''; drawPhotos();
@@ -389,7 +418,7 @@ function formView(it) {
     const rec = {
       id: e.id || uid(), createdAt: e.createdAt || Date.now(), updatedAt: Date.now(),
       name: $('#name').value.trim(), type: $('#type').value, karat: $('#karat').value,
-      grams: parseFloat($('#grams').value) || 0, price: parseFloat($('#price').value) || 0,
+      grams: parseFloat($('#grams').value) || 0, price: +totalPaid().toFixed(2),
       date: $('#date').value, store: $('#store').value.trim(), desc: $('#desc').value.trim(), photos,
     };
     try { await DB.put(rec); } catch { toast('Not saved — phone storage may be full'); return; }
