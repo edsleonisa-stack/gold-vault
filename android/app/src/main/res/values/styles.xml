@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
-        <item name="android:colorAccent">@color/gold</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/pink</item>
     </style>
-    <color name="bg">#15120C</color>
-    <color name="gold">#E6B84C</color>
+    <color name="bg">#FFF6F9</color>
+    <color name="pink">#FF8FB3</color>
 </resources>

@@ -30,10 +30,10 @@ public class MainActivity extends Activity {
     private static final String HOST = "edsleonisa-stack.github.io";
     private static final String START = "https://" + HOST + "/gold-vault/";
     private static final String OFFLINE_PAGE =
-            "<html><body style='background:#15120c;color:#f4ecd8;font-family:sans-serif;text-align:center;padding:30vh 24px 0'>"
-            + "<div style='font-size:40px'>&#x1FA99;</div><h2>Connect to the internet once</h2>"
-            + "<p style='color:#a89c80'>Gold Vault needs internet the first time it opens. After that it works offline.</p>"
-            + "<button onclick=\"location.href='" + START + "'\" style='margin-top:16px;padding:12px 22px;border:0;border-radius:12px;background:#e6b84c;font-size:16px;font-weight:bold'>Try again</button>"
+            "<html><body style='background:#fff6f9;color:#4b3a52;font-family:sans-serif;text-align:center;padding:30vh 24px 0'>"
+            + "<div style='font-size:40px;color:#ff8fb3'>&#x2726;</div><h2>Connect to the internet once</h2>"
+            + "<p style='color:#9e8ba6'>Gold Vault needs internet the first time it opens. After that it works offline.</p>"
+            + "<button onclick=\"location.href='" + START + "'\" style='margin-top:16px;padding:12px 24px;border:0;border-radius:99px;background:linear-gradient(135deg,#ff9fc0,#ffb48f);color:#fff;font-size:16px;font-weight:bold'>Try again</button>"
             + "</body></html>";
     private static final int PICK = 1;
 
@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
 
         web = new WebView(this);
-        web.setBackgroundColor(0xFF15120C);
+        web.setBackgroundColor(0xFFFFF6F9);
         setContentView(web);
 
         WebSettings s = web.getSettings();
