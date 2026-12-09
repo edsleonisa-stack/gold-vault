@@ -140,6 +140,21 @@ nav.tabs a.on{color:var(--pinkdeep)}
 svg.chart{width:100%;height:150px;display:block;margin:10px 0 6px}
 .back{color:var(--muted);text-decoration:none;font-size:14px;font-weight:800;display:inline-flex;align-items:center;gap:4px;margin:6px 0 4px}
 .desc{white-space:pre-wrap}
+.itemnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 4px}
+.itemnav .back{margin:0}
+.pager{display:flex;align-items:center;gap:8px;background:var(--surf);border:1.5px solid var(--line);border-radius:99px;padding:3px;font-weight:800;font-size:13px;color:var(--muted)}
+.pager button{width:36px;height:36px;padding:0;border-radius:50%;border:0;background:var(--tint);color:var(--pinkdeep);font-size:22px;line-height:1;font-weight:800}
+.pager button:disabled{opacity:.35}
+.pn{margin-top:12px}
+.pn button{flex-direction:column;align-items:flex-start;text-align:left;gap:1px;padding:10px 14px;background:var(--tint);border-color:transparent}
+.pn .nx{align-items:flex-end;text-align:right;grid-column:2}
+.pn small{color:var(--pinkdeep);font-size:12px;font-weight:800}
+.pn b{font:600 15px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@keyframes inR{from{opacity:0;transform:translateX(28px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-28px)}}
+.slide-r{animation:inR .22s ease-out}
+.slide-l{animation:inL .22s ease-out}
+@media (prefers-reduced-motion:reduce){.slide-r,.slide-l{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -272,8 +287,11 @@ function compress(file, max = 1280, q = 0.82) {
 const app = $('#app');
 let items = [];
 
+let view = '', lastOpened = null, slideDir = '';
 async function render() {
   const h = location.hash || '#/';
+  view = h === '#/' ? 'home' : h.split('/')[1];
+  if (view !== 'home') scrollTo(0, 0);
   document.querySelectorAll('nav.tabs a[data-tab]').forEach(a => a.classList.toggle('on', (h === '#/' && a.dataset.tab === 'home') || h.startsWith('#/settings') && a.dataset.tab === 'settings'));
   items = (await DB.all()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   let m;
@@ -282,7 +300,32 @@ async function render() {
   if ((m = h.match(/^#\/item\/(.+)/))) return itemView(items.find(i => i.id === m[1]));
   if (h === '#/settings') return settingsView();
   homeView();
+  restoreScroll();
 }
+
+/* Keep your place in the list: remember the scroll spot (even after closing the app)
+   and make sure the last piece you looked at is on screen when you come back. */
+function restoreScroll() {
+  scrollTo(0, LS.get('scroll', 0));
+  const el = lastOpened && document.getElementById('it-' + lastOpened);
+  if (el) {
+    const r = el.getBoundingClientRect();
+    if (r.top < 80 || r.bottom > innerHeight - 100) el.scrollIntoView({block: 'center'});
+  }
+}
+let saveT;
+addEventListener('scroll', () => {
+  if (view !== 'home') return;
+  const y = Math.round(scrollY);
+  clearTimeout(saveT); saveT = setTimeout(() => LS.set('scroll', y), 150);
+}, {passive: true});
+
+/* the pieces you can flip through: the list as you see it (category filter included) */
+function navList(id) {
+  const shown = catFilter === 'All' ? items : items.filter(i => i.type === catFilter);
+  return shown.some(i => i.id === id) ? shown : items;
+}
+function goTo(id, dir) { slideDir = dir; location.replace('#/item/' + id); }
 
 function priceLine() {
   const g = pureGram();
@@ -361,7 +404,7 @@ function catSection() {
 
 function itemRow(it) {
   const v = valueOf(it), cost = +it.price, gain = v != null && cost ? v - cost : null;
-  return `<a class="card item" href="#/item/${it.id}">
+  return `<a class="card item" id="it-${it.id}" href="#/item/${it.id}">
     ${it.photos?.[0] ? `<img class="thumb" src="${it.photos[0]}" alt="">` : `<div class="thumb">${icon(it.type)}</div>`}
     <div class="meta">
       <div class="name">${esc(it.name || it.type)}</div>
@@ -399,8 +442,14 @@ function itemView(it) {
   const v = valueOf(it), cost = +it.price, gain = v != null && cost ? v - cost : null;
   const paidPerG = cost && it.grams ? cost / it.grams : null;
   const nowPerG = v != null && it.grams ? v / it.grams : null;
-  app.innerHTML = `
-  <a class="back" href="#/">‹ Back</a>
+  lastOpened = it.id;
+  const list = navList(it.id), idx = list.findIndex(i => i.id === it.id);
+  const prev = list[idx - 1], next = list[idx + 1];
+  app.innerHTML = `<div class="${slideDir ? 'slide-' + slideDir : ''}">
+  <div class="itemnav">
+    <a class="back" href="#/">‹ Back</a>
+    ${list.length > 1 ? `<div class="pager"><button id="prev" ${prev ? '' : 'disabled'} aria-label="Previous piece">‹</button><span class="num">${idx + 1} / ${list.length}</span><button id="next" ${next ? '' : 'disabled'} aria-label="Next piece">›</button></div>` : ''}
+  </div>
   <h1>${esc(it.name || it.type)}</h1>
   ${it.photos?.length ? `<div class="gallery">${it.photos.map(p => `<img src="${p}" alt="">`).join('')}</div>` : ''}
   <div class="bar">
@@ -426,7 +475,17 @@ function itemView(it) {
   <div class="grid2" style="margin-top:18px">
     <a class="btn" href="#/edit/${it.id}">Edit</a>
     <button class="danger" id="del">Delete</button>
+  </div>
+  ${list.length > 1 ? `<div class="grid2 pn">
+    ${prev ? `<button data-go="${prev.id}" data-d="l"><small>‹ Previous</small><b>${esc(prev.name || prev.type)}</b></button>` : '<span></span>'}
+    ${next ? `<button class="nx" data-go="${next.id}" data-d="r"><small>Next ›</small><b>${esc(next.name || next.type)}</b></button>` : ''}
+  </div>
+  <p class="muted small" style="text-align:center;margin-top:10px">Tip: swipe left or right to flip through your pieces</p>` : ''}
   </div>`;
+  slideDir = '';
+  if (prev) $('#prev').onclick = () => goTo(prev.id, 'l');
+  if (next) $('#next').onclick = () => goTo(next.id, 'r');
+  document.querySelectorAll('.pn [data-go]').forEach(b => b.onclick = () => goTo(b.dataset.go, b.dataset.d));
   $('#del').onclick = async () => {
     if (!confirm('Delete this piece? This cannot be undone.')) return;
     await DB.del(it.id); toast('Deleted'); location.hash = '#/';
@@ -579,7 +638,24 @@ function settingsView() {
 }
 
 /* ---------- boot ---------- */
-window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+window.addEventListener('hashchange', () => render().then(() => { if (view !== 'home') scrollTo(0, 0); }));
+/* swipe left / right (or arrow keys) on a piece to see the next / previous one */
+let tx = null, ty = 0;
+app.addEventListener('touchstart', e => {
+  tx = view === 'item' && !e.target.closest('.gallery') ? e.touches[0].clientX : null;
+  ty = e.touches[0].clientY;
+}, {passive: true});
+app.addEventListener('touchend', e => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  tx = null;
+  if (Math.abs(dx) > 70 && Math.abs(dy) < 60) (dx < 0 ? $('#next') : $('#prev'))?.click();
+}, {passive: true});
+addEventListener('keydown', e => {
+  if (view !== 'item' || e.target.matches('input,textarea,select')) return;
+  if (e.key === 'ArrowRight') $('#next')?.click();
+  if (e.key === 'ArrowLeft') $('#prev')?.click();
+});
 window.addEventListener('online', () => refreshPrice());
 render();
 if (!price || Date.now() - price.at > 15 * 60000) refreshPrice();
