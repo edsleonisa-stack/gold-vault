@@ -3,89 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#15120c">
+<meta name="theme-color" content="#fff6f9">
 <title>Gold Vault</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* VOICE everyday, cute and personal
+   IDEA a pastel jewelry box: candy-coloured trays, sparkles, little gold treasures inside
+   PICTURE the pastel "treasure card" at the top showing what the collection is worth
+   COLOUR blush ground, plum ink, pink lead, peach / lilac / butter / mint supports
+   TYPE Fredoka (rounded, bubbly) + Nunito
+   LAYOUT one phone column: brand row, treasure card, karat price tiles, trend, collection */
 :root{
-  --bg:#15120c; --card:#211c13; --card2:#2a2418; --line:#3a321f;
-  --text:#f4ecd8; --muted:#a89c80; --gold:#e6b84c; --gold2:#f7d87c;
-  --up:#4cc38a; --down:#ef6a5e; --r:16px;
+  --bg:#fff6f9; --surf:#ffffff; --surf2:#fdeef4; --line:#f7dbe6; --ink:#4b3a52; --muted:#9e8ba6;
+  --pink:#ff8fb3; --pinkdeep:#e5578a; --peach:#ffe1d1; --lilac:#ece2ff; --butter:#fff1bf; --mint:#d9f6e8;
+  --gold:#e9b44c; --goldink:#c98a17; --tint:#ffeaf2;
+  --up:#2f9e6b; --upbg:#d9f6e8; --down:#e2557a; --downbg:#ffe1ea;
+  --nav:rgba(255,255,255,.9); --shadow:0 2px 4px rgba(229,87,138,.06),0 10px 26px rgba(229,87,138,.1);
+  --candy:linear-gradient(140deg,#ffd3e3 0%,#ffe6cf 48%,#e5dbff 100%);
+  --btn:linear-gradient(135deg,#ff9fc0,#ffb48f);
+  --r:24px; --display:"Fredoka","Nunito",system-ui,sans-serif;
+  color-scheme:light;
 }
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-body{padding:env(safe-area-inset-top) 0 calc(80px + env(safe-area-inset-bottom))}
-main{max-width:640px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:4px 0 14px;display:flex;align-items:center;gap:8px}
-h2{font-size:16px;margin:22px 0 10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.hero{background:linear-gradient(145deg,#3b2f14,#211c13 60%);border-color:#5a4720}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body{padding:env(safe-area-inset-top) 0 calc(104px + env(safe-area-inset-bottom));background-image:radial-gradient(circle at 12% 0%,#ffe3ee 0,transparent 40%),radial-gradient(circle at 100% 30%,#efe7ff 0,transparent 35%);background-attachment:fixed}
+main{max-width:600px;margin:0 auto;padding:12px 16px 0}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1{font:600 30px/1.1 var(--display);margin:6px 0 16px}
+h2{font:600 20px/1.2 var(--display);margin:28px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h2 small{font:700 13px Nunito,system-ui,sans-serif;color:var(--muted)}
+.brand{display:flex;align-items:center;gap:10px;margin:8px 0 18px}
+.brand h1{margin:0;font-size:28px}
+.brand .date{margin-left:auto;color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap;background:var(--surf);border:1.5px solid var(--line);padding:4px 10px;border-radius:99px}
+.logo{width:38px;height:38px;border-radius:14px;background:var(--btn);display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px rgba(255,143,179,.35);transform:rotate(-6deg)}
+.logo svg{width:20px;height:20px;stroke-width:2}
+.card{background:var(--surf);border:1.5px solid var(--line);border-radius:var(--r);padding:16px}
 .muted{color:var(--muted)} .small{font-size:13px}
-.big{font-size:30px;font-weight:700;letter-spacing:-.01em}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 2px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:7px 13px;border-radius:99px;font-size:14px;white-space:nowrap}
-.chip.on{background:var(--gold);color:#1d1606;border-color:var(--gold);font-weight:600}
-.chip.on .muted{color:#4a3a12}
-.seg{display:flex;gap:4px;margin-top:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px}
-.seg button{flex:1;border:0;padding:8px;font-size:14px;background:transparent}
-.seg button.on{background:var(--gold);color:#1d1606;font-weight:600}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.grid3 .stat b{font-size:15px}
-.stat{background:rgba(0,0,0,.2);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-size:17px;margin-top:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .up{color:var(--up)} .down{color:var(--down)}
-.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--card2);color:var(--gold2);border:1px solid var(--line)}
+.gain{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.gain.up{background:var(--upbg)} .gain.down{background:var(--downbg)}
+
+/* the treasure card */
+.bar{position:relative;overflow:hidden;border-radius:28px;padding:20px 20px 16px;background:var(--candy);color:var(--ink);box-shadow:0 14px 30px rgba(229,87,138,.16)}
+.bar::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.75) 1.4px,transparent 1.6px);background-size:18px 18px;mask-image:linear-gradient(115deg,transparent 35%,#000 100%);-webkit-mask-image:linear-gradient(115deg,transparent 35%,#000 100%);pointer-events:none}
+.bar::after{content:"";position:absolute;inset:8px;border-radius:21px;border:2px dashed rgba(255,255,255,.85);pointer-events:none}
+.bar>*{position:relative}
+.bar .spark{position:absolute;color:#fff;pointer-events:none}
+.bar .s1{top:14px;right:22px;width:26px} .bar .s2{top:46px;right:58px;width:14px;opacity:.9} .bar .s3{top:16px;right:84px;width:10px;color:var(--gold)}
+.bar .lbl{font-size:13px;font-weight:800;color:var(--pinkdeep)}
+.bar .worth{font:600 clamp(34px,10vw,44px)/1.05 var(--display);margin:4px 0 8px}
+.bar .gain{background:#fff}
+.bar .stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:16px}
+.bar .stats div{background:rgba(255,255,255,.66);border-radius:16px;padding:9px 12px}
+.bar .stats span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.bar .stats b{font-size:16.5px;font-weight:800}
+
+/* karat tiles */
+.marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mark{border-radius:20px;padding:12px 8px 11px;text-align:center;border:2px solid #fff;box-shadow:var(--shadow)}
+.mark:nth-child(1){background:var(--peach)} .mark:nth-child(2){background:var(--lilac)} .mark:nth-child(3){background:var(--butter)}
+.mark .k{font:700 22px/1 var(--display)}
+.mark:nth-child(1) .k{color:#e0734a} .mark:nth-child(2) .k{color:#8a65d9} .mark:nth-child(3) .k{color:#c48a12}
+.mark .p{font-weight:800;font-size:14px;margin-top:6px}
+.mark .u{font-size:11.5px;font-weight:700;color:var(--muted)}
+.mark.lead{border-color:var(--pink)}
+.pricebar{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:13px;font-weight:700}
+.pricebar button{margin-left:auto;padding:7px 13px;border-radius:99px;font-size:13px}
+.pricebar svg.i{width:16px;height:16px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px 8px 11px;border-radius:99px;font-size:14px;font-weight:800;white-space:nowrap;background:var(--surf);gap:6px}
+.chip svg.i{width:17px;height:17px;color:var(--pinkdeep)}
+.chip .n{color:var(--muted);font-weight:700}
+.chip.on{background:var(--pink);color:#fff;border-color:var(--pink);box-shadow:0 6px 14px rgba(255,143,179,.35)}
+.chip.on svg.i,.chip.on .n{color:#fff}
+.seg{display:flex;gap:4px;margin-top:8px;background:var(--surf2);border:1.5px solid var(--line);border-radius:16px;padding:4px}
+.seg button{flex:1;border:0;padding:9px;font-size:14px;background:transparent;border-radius:12px;font-weight:700}
+.seg button.on{background:var(--pink);color:#fff;font-weight:800}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;background:var(--tint);color:var(--pinkdeep)}
 .list{display:flex;flex-direction:column;gap:10px}
-.item{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
-.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--card2);flex:none;display:grid;place-items:center;font-size:26px}
+.item{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:var(--surf);box-shadow:var(--shadow);padding:12px;border-color:#fff}
+.thumb{width:68px;height:68px;border-radius:20px;object-fit:cover;background:var(--tint);color:var(--pinkdeep);flex:none;display:grid;place-items:center}
+.list a:nth-child(4n+2) .thumb{background:var(--lilac);color:#8a65d9}
+.list a:nth-child(4n+3) .thumb{background:var(--peach);color:#e0734a}
+.list a:nth-child(4n+4) .thumb{background:var(--mint);color:#2f9e6b}
+.thumb svg.i{width:30px;height:30px;stroke-width:1.7}
 .item .meta{flex:1;min-width:0}
-.item .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .right{text-align:right;flex:none}
-button,.btn{font:inherit;border:0;border-radius:12px;padding:11px 16px;background:var(--card2);color:var(--text);border:1px solid var(--line);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.primary{background:var(--gold);color:#1d1606;border-color:var(--gold);font-weight:700}
+.item .name{font:600 16px/1.25 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sub{color:var(--muted);font-size:13px;font-weight:600;margin-top:2px}
+.item .pg{font-size:12.5px;color:var(--muted);margin-top:3px}
+.item .right{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.item .val{font-weight:800;font-size:15px}
+button,.btn{font:inherit;font-weight:700;border-radius:16px;padding:12px 16px;background:var(--surf);color:var(--ink);border:1.5px solid var(--line);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s}
+button:active,.btn:active{transform:scale(.95)}
+.primary{background:var(--btn);color:#fff;border-color:transparent;font-weight:800;font-size:16px;box-shadow:0 8px 20px rgba(255,143,179,.4)}
 .danger{color:var(--down)}
 .full{width:100%}
-label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px}
-input,select,textarea{width:100%;font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-textarea{min-height:90px;resize:vertical}
-.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:16px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--surf);border:1.5px solid var(--line);border-radius:16px;padding:12px 13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,143,179,.2)}
+textarea{min-height:96px;resize:vertical}
+.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .photos .ph{position:relative}
-.photos img{width:88px;height:88px;object-fit:cover;border-radius:12px;display:block}
-.photos .x{position:absolute;top:-6px;right:-6px;width:26px;height:26px;padding:0;border-radius:50%;background:#000;font-size:14px}
-.addph{width:88px;height:88px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:28px;cursor:pointer}
-.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px}
-.gallery img{height:260px;max-width:85vw;object-fit:cover;border-radius:var(--r);scroll-snap-align:center}
-dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
-dt{color:var(--muted)} dd{margin:0;text-align:right}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(21,18,12,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
-nav.tabs a{color:var(--muted);text-decoration:none;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 18px}
-nav.tabs a.on{color:var(--gold)}
-nav.tabs .ic{font-size:21px;line-height:1}
-.fab{width:52px;height:52px;border-radius:50%;background:var(--gold);color:#1d1606!important;font-size:30px!important;display:grid!important;place-items:center;margin-top:-22px;box-shadow:0 6px 20px rgba(230,184,76,.35);padding:0!important}
-.empty{text-align:center;padding:40px 16px}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.photos img{width:92px;height:92px;object-fit:cover;border-radius:20px;display:block}
+.photos .x{position:absolute;top:-7px;right:-7px;width:28px;height:28px;padding:0;border-radius:50%;background:var(--pink);color:#fff;font-size:13px;border:2px solid #fff}
+.addph{width:92px;height:92px;border:2px dashed var(--pink);background:var(--tint);border-radius:20px;display:grid;place-items:center;color:var(--pinkdeep);cursor:pointer;font-size:12px;font-weight:800;text-align:center}
+.addph svg.i{width:26px;height:26px;display:block;margin:0 auto 4px}
+.gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+.gallery img{height:280px;max-width:86vw;object-fit:cover;border-radius:var(--r);scroll-snap-align:center;border:3px solid #fff;box-shadow:var(--shadow)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0;margin:0}
+dt,dd{padding:11px 0;border-bottom:1.5px dashed var(--line)}
+dt:last-of-type,dd:last-of-type{border-bottom:0}
+dt{color:var(--muted);font-weight:700} dd{margin:0;text-align:right;font-weight:800}
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(320px,calc(100% - 32px));background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid var(--line);border-radius:99px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;padding:6px 10px;z-index:5}
+nav.tabs a{color:var(--muted);text-decoration:none;font-size:11.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 18px}
+nav.tabs a.on{color:var(--pinkdeep)}
+.fab{width:58px;height:58px;border-radius:50%;background:var(--btn);color:#fff!important;display:grid!important;place-items:center;margin-top:-28px;box-shadow:0 10px 22px rgba(255,143,179,.45),0 0 0 5px var(--bg);padding:0!important}
+.fab svg.i{width:26px;height:26px;stroke-width:2.6}
+.empty{text-align:center;padding:30px 20px 26px}
+.empty svg{width:150px;height:auto;display:block;margin:0 auto 10px}
+.empty b{font:600 18px var(--display)}
+.empty p{margin:4px 0 16px;color:var(--muted);font-weight:600}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;font-weight:700;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1}
-.bar{height:6px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:var(--gold)}
-svg.chart{width:100%;height:140px;display:block}
-.back{color:var(--muted);text-decoration:none;font-size:14px;display:inline-block;margin-bottom:8px}
+svg.chart{width:100%;height:150px;display:block;margin:10px 0 6px}
+.back{color:var(--muted);text-decoration:none;font-size:14px;font-weight:800;display:inline-flex;align-items:center;gap:4px;margin:6px 0 4px}
 .desc{white-space:pre-wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <nav class="tabs">
-  <a href="#/" data-tab="home"><span class="ic">◎</span>Vault</a>
-  <a href="#/add" class="fab" aria-label="Add gold">+</a>
-  <a href="#/settings" data-tab="settings"><span class="ic">⚙</span>Settings</a>
+  <a href="#/" data-tab="home"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V7M15.5 12H17M12 15.5V17M8.5 12H7"/></svg>Vault</a>
+  <a href="#/add" class="fab" aria-label="Add gold"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a>
+  <a href="#/settings" data-tab="settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M11 17h9"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg>Settings</a>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -93,7 +156,20 @@ svg.chart{width:100%;height:140px;display:block}
 'use strict';
 const PURITY = {'24K':0.999,'22K':0.916,'21K':0.875,'18K':0.75,'14K':0.585,'10K':0.417};
 const TYPES = ['Ring','Necklace','Bracelet','Earrings','Pendant','Anklet','Bar','Coin','Other'];
-const ICON = {Ring:'💍',Necklace:'📿',Bracelet:'⭕',Earrings:'✨',Pendant:'🔶',Anklet:'⭕',Bar:'🟨',Coin:'🪙',Other:'✦'};
+const ICON_PATHS = {
+  Ring: '<circle cx="12" cy="14.5" r="6"/><path d="M9.6 6.2 12 3.5l2.4 2.7L12 8.6z"/>',
+  Necklace: '<path d="M5 3.5c0 6 3 9.5 7 9.5s7-3.5 7-9.5"/><path d="M12 13v1.6M12 14.6l-2.2 3.2L12 21l2.2-3.2z"/>',
+  Bracelet: '<ellipse cx="12" cy="12" rx="8.5" ry="5.5"/><ellipse cx="12" cy="12" rx="5.5" ry="3"/>',
+  Earrings: '<path d="M7 3.5a2 2 0 0 1 2 2V10"/><circle cx="9" cy="13.5" r="3.2"/><path d="M15 3.5a2 2 0 0 1 2 2V12"/><path d="M17 12l-2.2 4.2h4.4z"/>',
+  Pendant: '<path d="M12 3v3.5"/><path d="M12 6.5c3.2 3 5 6 5 9a5 5 0 0 1-10 0c0-3 1.8-6 5-9z"/>',
+  Anklet: '<ellipse cx="12" cy="11" rx="8.5" ry="5.5" stroke-dasharray="1.6 2.4"/><path d="M12 16.5v1.5"/><circle cx="12" cy="19.5" r="1.5"/>',
+  Bar: '<path d="M2.5 17.5 6 9h12l3.5 8.5z"/><path d="M8 9l1.2-3h5.6L16 9"/>',
+  Coin: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.5"/><path d="M12 9.5v5"/>',
+  Other: '<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
+};
+const icon = t => `<svg class="i" viewBox="0 0 24 24">${ICON_PATHS[t] || ICON_PATHS.Other}</svg>`;
+const SVG_CAMERA = '<svg class="i" viewBox="0 0 24 24"><path d="M3.5 8.5h3.2L8.6 5.5h6.8l1.9 3h3.2v11h-17z"/><circle cx="12" cy="13.5" r="3.6"/></svg>';
+const SVG_REFRESH = '<svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v5h-5"/></svg>';
 const OZ_G = 31.1034768;
 
 /* ---------- storage ---------- */
@@ -212,14 +288,22 @@ function priceLine() {
   const g = pureGram();
   const k = settings.showK;
   if (settings.manual) return `<span class="pill">Manual</span> ${k} = ${money(settings.manual)}/g`;
-  if (g == null) return 'No gold price yet — connect to the internet once.';
-  return `Gold price per gram · updated ${ago(price.at)}${navigator.onLine ? '' : ' (offline)'}`;
+  if (g == null) return 'No gold price yet. Connect to the internet once.';
+  return `Updated ${ago(price.at)}${navigator.onLine ? '' : ' · offline'}`;
 }
 function karatStrip() {
-  const g = pureGram(); if (g == null) return '';
-  return `<div class="grid3">${['18K', '21K', '24K'].map(k =>
-    `<div class="stat"><span class="muted small">${k} / g</span><b style="color:var(--gold2)">${money(g * PURITY[k])}</b></div>`).join('')}</div>`;
+  const g = pureGram();
+  const tiles = g == null ? '' : `<div class="marks">${['18K', '21K', '24K'].map(k =>
+    `<div class="mark${k === settings.showK ? ' lead' : ''}"><div class="k">${k}</div><div class="p num">${money(g * PURITY[k])}</div><div class="u">per gram</div></div>`).join('')}</div>`;
+  return `<h2>Today's gold price</h2>${tiles}
+    <div class="pricebar"><span>${priceLine()}</span><button id="ref" aria-label="Refresh price">${SVG_REFRESH} Refresh</button></div>`;
 }
+const EMPTY_ART = `<svg viewBox="0 0 160 90" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e3a0"/><stop offset=".5" stop-color="#d4a446"/><stop offset="1" stop-color="#a87a24"/></linearGradient></defs>
+  <ellipse cx="80" cy="82" rx="62" ry="5" fill="currentColor" opacity=".08"/>
+  <path d="M22 80l10-24h40l10 24z" fill="url(#gb)"/><path d="M32 56l4-10h32l4 10z" fill="#f8e3a0"/>
+  <path d="M78 80l10-24h40l10 24z" fill="url(#gb)"/><path d="M88 56l4-10h32l4 10z" fill="#f8e3a0"/>
+  <path d="M50 54l10-24h40l10 24z" fill="url(#gb)"/><path d="M60 30l4-10h32l4 10z" fill="#fbecc0"/>
+  <path d="M120 16l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ff8fb3"/><path d="M30 22l1.5 4.5 4.5 1.5-4.5 1.5L30 34l-1.5-4.5L24 28l4.5-1.5z" fill="#b59cf5"/></svg>`;
 
 function homeView() {
   const g = pureGram();
@@ -232,28 +316,26 @@ function homeView() {
   const gain = tot.value - tot.cost;
   const hasCost = items.some(i => +i.price);
 
+  const today = new Date().toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'});
   app.innerHTML = `
-  <h1>✦ Gold Vault</h1>
-  <div class="card hero">
-    <div class="muted small">What your gold is worth now</div>
-    <div class="big">${g == null ? '—' : money(tot.value)}</div>
-    ${g != null && hasCost ? `<div class="${cls(gain)}" style="font-weight:600">${signMoney(gain)} (${pct(tot.cost ? gain / tot.cost : 0)}) since you bought</div>` : ''}
-    <div class="grid2">
-      <div class="stat"><span class="muted small">You spent</span><b>${money(tot.cost)}</b></div>
-      <div class="stat"><span class="muted small">Total weight</span><b>${num(tot.grams)} g</b></div>
-      <div class="stat"><span class="muted small">Pure gold</span><b>${num(tot.pure)} g</b></div>
-      <div class="stat"><span class="muted small">Pieces</span><b>${items.length}</b></div>
-    </div>
-    ${karatStrip()}
-    <div class="row" style="margin-top:12px">
-      <span class="muted small">${priceLine()}</span>
-      <button id="ref" style="padding:7px 12px" aria-label="Refresh price">↻</button>
+  <div class="brand"><div class="logo">${icon('Bar')}</div><h1>Gold Vault</h1><span class="date">${today}</span></div>
+  <div class="bar">
+    <svg class="spark s1" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg><svg class="spark s2" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg><svg class="spark s3" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>
+    <div class="lbl">Your gold is worth</div>
+    <div class="worth num">${g == null ? '—' : money(tot.value)}</div>
+    ${g != null && hasCost ? `<span class="gain ${cls(gain)}">${gain >= 0 ? '▲' : '▼'} ${signMoney(gain)} · ${pct(tot.cost ? gain / tot.cost : 0)}</span> <span class="small" style="opacity:.75;font-weight:600">since you bought</span>` : ''}
+    <div class="stats">
+      <div><span>You spent</span><b class="num">${money(tot.cost)}</b></div>
+      <div><span>Pieces</span><b class="num">${items.length}</b></div>
+      <div><span>Total weight</span><b class="num">${num(tot.grams)} g</b></div>
+      <div><span>Pure gold</span><b class="num">${num(tot.pure)} g</b></div>
     </div>
   </div>
+  ${karatStrip()}
   ${chartHtml()}
-  <h2>My gold</h2>
+  <h2>My collection ${items.length ? `<small>${items.length} piece${items.length === 1 ? '' : 's'}</small>` : ''}</h2>
   ${items.length ? catSection() :
-    `<div class="card empty"><div style="font-size:40px">🪙</div><p>No gold yet.</p><a class="btn primary" href="#/add">Add your first piece</a></div>`}
+    `<div class="card empty">${EMPTY_ART}<b>Your vault is empty</b><p>Add your first piece and see what it's worth today.</p><a class="btn primary" href="#/add">Add your first piece</a></div>`}
   `;
   $('#ref').onclick = () => refreshPrice(true);
   document.querySelectorAll('.chip').forEach(c => c.onclick = () => { catFilter = c.dataset.c; LS.set('cat', catFilter); homeView(); });
@@ -265,14 +347,14 @@ function catSection() {
   if (catFilter !== 'All' && !present.includes(catFilter)) catFilter = 'All';
   const count = t => items.filter(i => i.type === t).length;
   const chips = ['All', ...present].map(t =>
-    `<button class="chip${t === catFilter ? ' on' : ''}" data-c="${t}">${t === 'All' ? 'All' : (ICON[t] || '') + ' ' + t} <span class="muted">${t === 'All' ? items.length : count(t)}</span></button>`).join('');
+    `<button class="chip${t === catFilter ? ' on' : ''}" data-c="${t}">${t === 'All' ? 'All' : icon(t) + t} <span class="n">${t === 'All' ? items.length : count(t)}</span></button>`).join('');
   const shown = catFilter === 'All' ? items : items.filter(i => i.type === catFilter);
   let sum = '';
   if (catFilter !== 'All') {
     const s = shown.reduce((a, it) => { a.g += +it.grams || 0; a.c += +it.price || 0; a.v += valueOf(it) ?? 0; return a; }, {g: 0, c: 0, v: 0});
     const gain = s.v - s.c;
-    sum = `<div class="card small" style="margin-bottom:10px"><div class="row"><span class="muted">${shown.length} ${esc(catFilter)} · ${num(s.g)} g</span><b>${money(pureGram() == null ? null : s.v)}</b></div>
-      ${s.c && pureGram() != null ? `<div class="row"><span class="muted">Spent ${money(s.c)}</span><span class="${cls(gain)}">${signMoney(gain)} (${pct(gain / s.c)})</span></div>` : ''}</div>`;
+    sum = `<div class="card small" style="margin-bottom:10px"><div class="row"><span class="muted">${shown.length} ${esc(catFilter)} · ${num(s.g)} g</span><b class="num">${money(pureGram() == null ? null : s.v)}</b></div>
+      ${s.c && pureGram() != null ? `<div class="row" style="margin-top:6px"><span class="muted">Spent ${money(s.c)}</span><span class="gain ${cls(gain)}">${signMoney(gain)} · ${pct(gain / s.c)}</span></div>` : ''}</div>`;
   }
   return `<div class="chips">${chips}</div>${sum}<div class="list">${shown.map(itemRow).join('')}</div>`;
 }
@@ -280,15 +362,15 @@ function catSection() {
 function itemRow(it) {
   const v = valueOf(it), cost = +it.price, gain = v != null && cost ? v - cost : null;
   return `<a class="card item" href="#/item/${it.id}">
-    ${it.photos?.[0] ? `<img class="thumb" src="${it.photos[0]}" alt="">` : `<div class="thumb">${ICON[it.type] || '✦'}</div>`}
+    ${it.photos?.[0] ? `<img class="thumb" src="${it.photos[0]}" alt="">` : `<div class="thumb">${icon(it.type)}</div>`}
     <div class="meta">
       <div class="name">${esc(it.name || it.type)}</div>
-      <div class="muted small">${esc(it.karat)} · ${num(it.grams)} g · ${fmtDate(it.date)}</div>
-      ${cost && it.grams ? `<div class="small"><span class="muted">Paid ${money(cost / it.grams)}/g</span>${v != null ? ` → <span class="muted">now ${money(v / it.grams)}/g</span>` : ''}</div>` : ''}
+      <div class="sub">${esc(it.karat)} · ${num(it.grams)} g · ${fmtDate(it.date)}</div>
+      ${cost && it.grams ? `<div class="pg">Paid <span class="num">${money(cost / it.grams)}/g</span>${v != null ? ` → now <span class="num">${money(v / it.grams)}/g</span>` : ''}</div>` : ''}
     </div>
     <div class="right">
-      <div style="font-weight:600">${money(v)}</div>
-      ${gain != null ? `<div class="small ${cls(gain)}">${pct(gain / cost)}</div>` : ''}
+      <div class="val num">${money(v)}</div>
+      ${gain != null ? `<span class="gain ${cls(gain)}">${gain >= 0 ? '▲' : '▼'} ${pct(gain / cost)}</span>` : ''}
     </div>
   </a>`;
 }
@@ -301,11 +383,12 @@ function chartHtml() {
   const xy = pts.map((p, i) => [P + i * (W - 2 * P) / (pts.length - 1), H - P - (p.v - lo) / span * (H - 2 * P)]);
   const line = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
   const ch = pts.at(-1).v / pts[0].v - 1;
-  return `<h2>${settings.showK} price per gram</h2><div class="card">
-    <div class="row small"><span class="muted">${fmtDate(pts[0].d)} → ${fmtDate(pts.at(-1).d)}</span><span class="${cls(ch)}">${pct(ch)}</span></div>
+  return `<h2>${settings.showK} price trend <small>${fmtDate(pts[0].d)} → ${fmtDate(pts.at(-1).d)}</small></h2><div class="card">
+    <div class="row"><b class="num">${money(pts.at(-1).v)}<span class="muted small" style="font-weight:500"> /g</span></b><span class="gain ${cls(ch)}">${ch >= 0 ? '▲' : '▼'} ${pct(ch)}</span></div>
     <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-      <path d="${line}L${W - P} ${H}L${P} ${H}Z" fill="rgba(230,184,76,.12)"/>
-      <path d="${line}" fill="none" stroke="#e6b84c" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      <defs><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--pink)" stop-opacity=".28"/><stop offset="1" stop-color="var(--pink)" stop-opacity="0"/></linearGradient></defs>
+      <path d="${line}L${W - P} ${H}L${P} ${H}Z" fill="url(#cf)"/>
+      <path d="${line}" fill="none" stroke="var(--pinkdeep)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     </svg>
     <div class="row small muted"><span>Low ${money(lo)}</span><span>High ${money(hi)}</span></div>
   </div>`;
@@ -320,13 +403,14 @@ function itemView(it) {
   <a class="back" href="#/">‹ Back</a>
   <h1>${esc(it.name || it.type)}</h1>
   ${it.photos?.length ? `<div class="gallery">${it.photos.map(p => `<img src="${p}" alt="">`).join('')}</div>` : ''}
-  <div class="card hero" style="margin-top:14px">
-    <div class="muted small">Worth now</div>
-    <div class="big">${money(v)}</div>
-    ${gain != null ? `<div class="${cls(gain)}" style="font-weight:600">${signMoney(gain)} (${pct(gain / cost)}) vs. what you paid</div>` : ''}
-    <div class="grid2">
-      <div class="stat"><span class="muted small">You paid / g</span><b>${money(paidPerG)}</b></div>
-      <div class="stat"><span class="muted small">Worth now / g</span><b>${money(nowPerG)}</b></div>
+  <div class="bar">
+    <svg class="spark s1" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg><svg class="spark s2" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg><svg class="spark s3" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>
+    <div class="lbl">Worth now</div>
+    <div class="worth num">${money(v)}</div>
+    ${gain != null ? `<span class="gain ${cls(gain)}">${gain >= 0 ? '▲' : '▼'} ${signMoney(gain)} · ${pct(gain / cost)}</span> <span class="small" style="opacity:.75;font-weight:600">vs. what you paid</span>` : ''}
+    <div class="stats">
+      <div><span>You paid / g</span><b class="num">${money(paidPerG)}</b></div>
+      <div><span>Worth now / g</span><b class="num">${money(nowPerG)}</b></div>
     </div>
   </div>
   <h2>Details</h2>
@@ -381,7 +465,7 @@ function formView(it) {
   </form>`;
   const drawPhotos = () => {
     $('#phs').innerHTML = photos.map((p, i) => `<div class="ph"><img src="${p}" alt=""><button type="button" class="x" data-i="${i}" aria-label="Remove photo">✕</button></div>`).join('')
-      + `<div class="addph" id="addph" role="button" aria-label="Add photo">📷</div>`;
+      + `<div class="addph" id="addph" role="button" aria-label="Add photo"><div>${SVG_CAMERA}Add photo</div></div>`;
     $('#addph').onclick = () => $('#file').click();
     document.querySelectorAll('.ph .x').forEach(b => b.onclick = () => { photos.splice(+b.dataset.i, 1); drawPhotos(); });
   };
